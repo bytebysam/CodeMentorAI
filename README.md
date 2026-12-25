@@ -1,439 +1,188 @@
-# CodeMentor AI -- Personalized Coding Learning Assistant
+# CodeMentorAI
 
-**Team:** Nightbuild\
-**Primary Language:** Java
+An AI-assisted coding learning platform that helps beginner programmers understand mistakes, learn the concepts behind them, and improve through guided feedback instead of simply copying complete solutions.
 
-## 1. Project Overview
+CodeMentorAI combines a React-based coding workspace with a Java Spring Boot backend, a MySQL problem library, and Google Gemini for code analysis and progressive hints.
 
-CodeMentor AI is an AI-powered coding learning assistant designed to
-help beginner programmers understand and fix their own coding mistakes.
+## Overview
 
-Instead of simply providing a complete solution, CodeMentor AI uses
-Google Gemini to analyze a student's code, identify problems, explain
-the underlying concept, provide progressive hints, and give
-learning-oriented feedback.
+The learning flow is designed around guided problem-solving:
 
-### Core Learning Flow
+1. Choose a coding problem.
+2. Write and submit Java code in the editor.
+3. Request AI-powered analysis and review the feedback.
+4. Ask for progressive hints when stuck.
+5. Use the explanations to revise the code and learn from mistakes.
 
-``` text
-Choose Problem → Write Java Code → Analyze with Gemini → Receive Feedback
-                         ↓
-                 Get Progressive Hints
-                         ↓
-                    Fix the Code
-                         ↓
-                 Review Score/Feedback
-                         ↓
-                 Practice Similar Problems
+The central idea is simple: **help learners understand how to reach an answer, not just show them one.**
+
+## Features
+
+- **Code workspace:** Write code in an embedded Monaco Editor.
+- **AI code analysis:** Submit code for Gemini-powered feedback, including issue identification and explanations.
+- **Progressive hints:** Request increasingly specific guidance without immediately revealing a complete solution.
+- **Problem library:** Retrieve coding problems and their details from a MySQL database through REST endpoints.
+- **Learning-focused feedback:** Receive contextual guidance based on the selected problem and submitted code.
+
+> The project currently provides the core problem, analysis, and hint workflows. Features such as persistent learner profiles, detailed progress tracking, secure code execution, and automated test-case evaluation are not presented as completed functionality.
+
+## Technology Stack
+
+| Layer | Technologies |
+|---|---|
+| Frontend | React, JavaScript, Vite |
+| Code editor | Monaco Editor |
+| HTTP communication | Axios |
+| Backend | Java, Spring Boot |
+| Data access | Spring Data JPA, Hibernate |
+| Database | MySQL |
+| AI integration | Google Gemini API, Google GenAI Java SDK |
+| API style | REST |
+| Version control | Git, GitHub |
+
+## Architecture
+
+```text
+┌─────────────────────────────────┐
+│          React Frontend         │
+│                                 │
+│  Problem Library                │
+│  Monaco Code Editor             │
+│  Analysis and Hint Interface    │
+└────────────────┬────────────────┘
+                 │ HTTP / REST
+                 ▼
+┌─────────────────────────────────┐
+│       Spring Boot Backend       │
+│                                 │
+│  Problem and Mentor Controllers │
+│  Problem Repository             │
+│  Gemini Service                 │
+└───────────┬─────────────┬───────┘
+            │             │
+            ▼             ▼
+       ┌─────────┐  ┌──────────────┐
+       │  MySQL  │  │ Google Gemini│
+       └─────────┘  └──────────────┘
 ```
 
-The key educational idea is **progressive hints**: guide the student
-toward the solution instead of immediately giving the answer.
+## Repository Structure
 
-## 2. Problem Statement
-
-Beginner programmers often struggle to understand why their code is
-incorrect. Generic AI tools can provide complete solutions without
-helping students understand their mistakes.
-
-CodeMentor AI aims to make AI-assisted learning more interactive by
-helping students:
-
--   Understand errors in their own code
--   Learn the concept behind the error
--   Receive hints progressively
--   Improve problem-solving ability
--   Practice similar coding problems
--   Learn from mistakes rather than simply copying solutions
-
-## 3. Key Features
-
-### AI Code Analysis
-
-Students submit Java code and CodeMentor AI uses Gemini to provide:
-
--   Error identification
--   Explanation of the problem
--   Conceptual guidance
--   Feedback on the submitted solution
--   Score/assessment
-
-### Progressive AI Hints
-
-Instead of revealing the complete solution immediately, the AI mentor
-provides increasingly specific hints.
-
-Example:
-
-``` text
-Hint 1 → Think about the loop condition.
-Hint 2 → Check the valid range of the index.
-Hint 3 → Compare the loop condition with String.length().
-Then → Explanation of the issue.
-```
-
-### Problem Library
-
-Coding problems are stored in MySQL and loaded by the backend API.
-
-Each problem can contain:
-
--   Title
--   Difficulty
--   Concept
--   Description
-
-### AI Mentor
-
-The AI Mentor provides contextual feedback based on:
-
--   Selected problem
--   Programming language
--   Student's submitted code
--   Current hint/attempt level
-
-### Personalized Practice
-
-The application is designed to generate practice problems based on areas
-where the student needs improvement.
-
-## 4. Gemini API Integration
-
-Google Gemini is the core AI engine of CodeMentor AI.
-
-The backend uses Google's **GenAI Java SDK** and invokes Gemini's
-`generateContent` capability.
-
-This capability powers different AI-assisted workflows, including:
-
--   Code analysis
--   Error explanation
--   Progressive hints
--   Learning feedback
--   Personalized practice generation
-
-The same Gemini generation capability can produce different results
-depending on the prompt and contextual information provided by the
-backend.
-
-### API Key Security
-
-The Gemini API key is kept on the backend/server side.
-
-**Never place the Gemini API key in the React frontend or commit it to
-GitHub.**
-
-The application reads the key from:
-
-``` text
-GEMINI_API_KEY
-```
-
-## 5. System Architecture
-
-``` text
-┌───────────────────────────────┐
-│        React Frontend         │
-│                               │
-│  Problem List                 │
-│  Monaco Code Editor           │
-│  AI Mentor Panel              │
-│  Hints / Feedback / Results   │
-└───────────────┬───────────────┘
-                │ REST API
-                ▼
-┌───────────────────────────────┐
-│      Spring Boot Backend      │
-│                               │
-│  Problem APIs                 │
-│  Mentor APIs                  │
-│  Gemini Integration           │
-│  Business Logic               │
-└───────────┬───────────┬───────┘
-            │           │
-            │           │ Google GenAI SDK
-            │           ▼
-            │    ┌──────────────────┐
-            │    │   Google Gemini  │
-            │    │   generateContent│
-            │    └──────────────────┘
-            │
-            ▼
-┌───────────────────────────────┐
-│            MySQL              │
-│       Coding Problems         │
-└───────────────────────────────┘
-```
-
-## 6. Technology Stack
-
-  Layer                Technology
-  -------------------- -----------------------
-  Frontend             React
-  Build Tool           Vite
-  Code Editor          Monaco Editor
-  HTTP Client          Axios
-  Backend              Java + Spring Boot
-  AI                   Google Gemini API
-  Gemini Integration   Google GenAI Java SDK
-  Database             MySQL
-  API Style            REST
-  Version Control      Git + GitHub
-
-## 7. Project Structure
-
-``` text
+```text
 CodeMentorAI/
 ├── backend/
-│   ├── src/
-│   │   └── main/
-│   │       ├── java/
-│   │       └── resources/
+│   ├── src/main/java/
+│   ├── src/main/resources/
 │   ├── pom.xml
-│   └── ...
+│   └── README.md
 ├── frontend/
 │   ├── src/
 │   ├── package.json
-│   ├── vite.config.js
-│   └── ...
+│   ├── package-lock.json
+│   └── README.md
 ├── .gitignore
 └── README.md
 ```
 
-## 8. Backend APIs
+## Getting Started
 
-### Health Check
+### Prerequisites
 
-``` http
-GET /api/health
+- Java JDK 25
+- Node.js and npm
+- MySQL
+- Google Gemini API key
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/bytebysam/CodeMentorAI.git
+cd CodeMentorAI
 ```
 
-### Problem Library
+### 2. Configure the database
 
-``` http
-GET /api/problems
-```
+Create the database in MySQL:
 
-Returns coding problems stored in MySQL.
-
-### AI Code Analysis
-
-``` http
-POST /api/mentor/analyze
-```
-
-Sends the selected problem and student's code to the backend for
-Gemini-powered analysis.
-
-### AI Hint
-
-``` http
-POST /api/mentor/hint
-```
-
-Requests a progressive hint based on the problem, student's code, and
-current attempt/hint level.
-
-## 9. Prerequisites
-
-Install:
-
--   Java JDK 25
--   Maven / Maven Wrapper
--   Node.js and npm
--   MySQL
--   Git
-
-A Google Gemini API key is required for AI functionality.
-
-## 10. Database Setup
-
-Create the MySQL database:
-
-``` sql
+```sql
 CREATE DATABASE codementorai;
 ```
 
-Create/configure the required problem table according to the backend
-entity configuration.
+Configure the database username and password using environment variables. The backend's `application.properties` reads the password from `DB_PASSWORD`.
 
-Problem data is stored in MySQL and retrieved through the Spring Boot
-backend.
+**Windows PowerShell:**
 
-## 11. Backend Configuration
-
-The Gemini API key should be provided through an environment variable.
-
-### Windows PowerShell
-
-``` powershell
-[Environment]::SetEnvironmentVariable(
-    "GEMINI_API_KEY",
-    "YOUR_GEMINI_API_KEY",
-    "User"
-)
+```powershell
+$env:DB_PASSWORD="your_mysql_password"
+$env:GEMINI_API_KEY="your_gemini_api_key"
 ```
 
-Verify it in a new PowerShell session:
+Set these variables in the same terminal session from which you start the backend. Do not commit real credentials or API keys.
 
-``` powershell
-$env:GEMINI_API_KEY
-```
+### 3. Run the backend
 
-**Never put the real API key in this README or in GitHub.**
+Open a terminal in the `backend` directory:
 
-## 12. Run the Backend
-
-Open a terminal in `backend`:
-
-``` powershell
+```powershell
 .\mvnw.cmd spring-boot:run
 ```
 
-The backend runs on:
+The backend starts at:
 
-``` text
+```text
 http://localhost:8080
 ```
 
-Test:
+Health endpoint:
 
-``` text
-http://localhost:8080/api/health
+```text
+GET http://localhost:8080/api/health
 ```
 
-Expected response:
+### 4. Run the frontend
 
-``` json
-{
-  "status": "OK",
-  "application": "Nestediff CodeMentor AI"
-}
-```
+Open a second terminal in the `frontend` directory:
 
-## 13. Run the Frontend
-
-Open another terminal in `frontend`:
-
-``` powershell
+```bash
 npm install
 npm run dev
 ```
 
-Vite will display the local development URL.
+Use the local development URL printed by Vite. The frontend is configured to communicate with the backend API at `http://localhost:8080/api`.
 
-The frontend communicates with:
+## Backend API
 
-``` text
-http://localhost:8080/api
-```
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/api/health` | Check backend status |
+| GET | `/api/problems` | Retrieve coding problems |
+| POST | `/api/mentor/analyze` | Request AI code analysis |
+| POST | `/api/mentor/hint` | Request a progressive hint |
 
-## 14. Example User Journey
+## Configuration and Security
 
-1.  Student selects a Java coding problem.
-2.  Problem details are displayed.
-3.  Student writes code using Monaco Editor.
-4.  Student selects **Analyze Code**.
-5.  Backend sends the relevant context to Gemini.
-6.  Gemini analyzes the submitted code.
-7.  Frontend displays AI analysis, explanation, and score.
-8.  Student requests a hint.
-9.  Gemini generates a progressive hint.
-10. Student fixes the code.
-11. Student can request another hint if required.
-12. The frontend updates the hint section with the latest AI response.
-13. Student continues practicing.
+- Keep `GEMINI_API_KEY` on the backend; never expose it in frontend code.
+- Supply the MySQL password through `DB_PASSWORD`, not as a literal value in source control.
+- Keep local environment files and credentials out of Git.
+- The database must be available before starting the backend.
 
-## 15. Example Problem
+## Development Notes
 
-### Reverse a String
+CodeMentorAI was built as an individual project and presented in a hackathon context under the team name **Nightbuild**.
 
-A student may submit code containing an indexing error such as an
-incorrect loop boundary.
+The project explores how an AI model can be integrated into a structured learning workflow: problem selection, code submission, contextual analysis, and incremental hints.
 
-CodeMentor AI can guide the student progressively:
+## Future Improvements
 
-``` text
-Analysis:
-The loop condition may allow an invalid index.
+Potential next steps include:
 
-Hint 1:
-Check the valid index range of a Java String.
+- Support for additional programming languages
+- Learner accounts and persistent progress
+- Concept-level performance tracking
+- Adaptive problem recommendations
+- Automated test-case evaluation
+- Secure sandboxed code execution
 
-Hint 2:
-Compare your loop condition with String.length().
+---
 
-Hint 3:
-Remember that the last valid index is one less than the length.
-
-Explanation:
-String indexes start at 0, so accessing index String.length()
-would be outside the valid range.
-```
-
-The objective is to help the student understand and fix the problem
-themselves.
-
-## 16. Security
-
--   Gemini API key is stored as an environment variable.
--   API keys are excluded from Git using `.gitignore`.
--   API keys must never be committed to GitHub.
--   The frontend does not contain the Gemini API key.
--   AI requests are routed through the Spring Boot backend.
-
-## 17. Git Workflow
-
-The main development branch is:
-
-``` text
-main
-```
-
-For future changes:
-
-``` powershell
-git status
-git add .
-git commit -m "Describe the change"
-git push
-```
-
-## 18. Future Enhancements
-
-Possible enhancements include:
-
--   Additional programming languages
--   Detailed student progress tracking
--   Weak-concept detection
--   Difficulty adaptation
--   Expanded personalized practice
--   Automated test-case generation
--   Authentication and individual student profiles
--   Secure code execution/sandboxing
-
-## 19. Hackathon Value
-
-CodeMentor AI demonstrates a meaningful use of Gemini beyond a
-general-purpose chatbot.
-
-Gemini is used as an interactive learning engine to:
-
--   Understand student code
--   Explain mistakes
--   Provide progressive guidance
--   Give contextual feedback
--   Support personalized learning
-
-### Core Differentiator
-
-> **Don't just give the student the answer --- help the student learn
-> how to find it.**
-
-## 20. Team
-
-**Nightbuild**
-
-CodeMentor AI is a collaborative hackathon project combining frontend
-development, backend/API development, database integration, and
-Gemini-powered AI functionality.
+**CodeMentorAI — Learn to solve, not just to copy.**
